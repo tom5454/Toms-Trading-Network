@@ -9,6 +9,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.inventory.Slot.Section;
 import net.minecraft.world.item.ItemStack;
 
 import com.tom.trading.Content;
@@ -41,7 +42,7 @@ public class VendingMachineTradingMenu extends AbstractContainerMenu {
 		super(Content.VENDING_MACHINE_TRADING_MENU.get(), pContainerId);
 
 		for(int k = 0; k < 8; ++k) {
-			this.addSlot(new Slot(config, k, 8 + k * 18 + (k > 3 ? 18 : 0), 35) {
+			this.addSlot(new Slot(config, k, 8 + k * 18 + (k > 3 ? 18 : 0), 35, Section.CONTAINER) {
 
 				@Override
 				public boolean mayPickup(Player pPlayer) {
@@ -55,15 +56,7 @@ public class VendingMachineTradingMenu extends AbstractContainerMenu {
 			});
 		}
 
-		for(int i = 0; i < 3; ++i) {
-			for(int j = 0; j < 9; ++j) {
-				this.addSlot(new Slot(pPlayerInventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
-			}
-		}
-
-		for(int k = 0; k < 9; ++k) {
-			this.addSlot(new Slot(pPlayerInventory, k, 8 + k * 18, 142));
-		}
+		addStandardInventorySlots(pPlayerInventory, 8, 84);
 	}
 
 	@Override

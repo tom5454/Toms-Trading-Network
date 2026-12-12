@@ -8,9 +8,10 @@ import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+import net.neoforged.neoforge.client.registries.DeferredClientRegister;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 import com.tom.trading.screen.VendingMachineConfigScreen;
 import com.tom.trading.screen.VendingMachineTradingScreen;
@@ -19,16 +20,19 @@ import com.tom.trading.util.KeyUtil;
 public class TradingNetworkModClient {
 
 	public static void preInit(IEventBus bus) {
-		bus.addListener(TradingNetworkModClient::registerScreens);
+		registerScreens(bus);
 	}
 
 	public static void clientSetup() {
 		NeoForge.EVENT_BUS.register(TradingNetworkModClient.class);
 	}
 
-	private static void registerScreens(RegisterMenuScreensEvent ev) {
-		ev.register(Content.VENDING_MACHINE_CONFIG_MENU.get(), VendingMachineConfigScreen::new);
-		ev.register(Content.VENDING_MACHINE_TRADING_MENU.get(), VendingMachineTradingScreen::new);
+	@SuppressWarnings({ "unchecked", "rawtypes" })
+	private static void registerScreens(IEventBus bus) {
+		var def = new DeferredClientRegister.MenuScreen(TradingNetworkMod.MODID);
+		def.registerScreen((DeferredHolder) Content.VENDING_MACHINE_CONFIG_MENU.holder(), VendingMachineConfigScreen::new);
+		def.registerScreen((DeferredHolder) Content.VENDING_MACHINE_TRADING_MENU.holder(), VendingMachineTradingScreen::new);
+		def.register(bus);
 	}
 
 	public static void tooltip(String key, List<Component> tooltip, Object... args) {

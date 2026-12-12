@@ -4,13 +4,14 @@ import java.util.EnumMap;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.network.chat.CommonComponents;
@@ -51,19 +52,18 @@ public class VendingMachineConfigScreen extends AbstractFilteredScreen<VendingMa
 	}
 
 	@Override
-	public void extractBackground(final GuiGraphicsExtractor gr, final int mouseX, final int mouseY,
-			final float a) {
-		super.extractBackground(gr, mouseX, mouseY, a);
-		gr.blit(RenderPipelines.GUI_TEXTURED, gui, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+	public void extractBackground(final GuiGraphicsExtractor gr) {
+		super.extractBackground(gr);
+		gr.blit(GuiPipeline.TEXTURED, gui, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
 
 		for (int i = 0;i<8;i++) {
 			Slot s = menu.getSlot(i);
 			if(!s.getItem().isEmpty() && ((menu.matchNBT & (1 << i)) == 0 || s.getItem().getItem() == Content.TAG_FILTER.get())) {
-				gr.blitSprite(RenderPipelines.GUI_TEXTURED, tagBg, this.leftPos + s.x - 1, this.topPos + s.y - 1, 18, 18);
+				gr.blitSprite(GuiPipeline.TEXTURED, tagBg, this.leftPos + s.x - 1, this.topPos + s.y - 1, 18, 18);
 			}
 		}
 
-		gr.blitSprite(RenderPipelines.GUI_TEXTURED, minecraft.getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).getSprite(Identifier.tryBuild(TradingNetworkMod.MODID, "block/vending_machine_front")), this.leftPos + 134, this.topPos + 46, 16, 16);
+		gr.blitSprite(GuiPipeline.TEXTURED, minecraft.getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).getSprite(Identifier.tryBuild(TradingNetworkMod.MODID, "block/vending_machine_front")), this.leftPos + 134, this.topPos + 46, 16, 16);
 	}
 
 	@Override
@@ -117,14 +117,16 @@ public class VendingMachineConfigScreen extends AbstractFilteredScreen<VendingMa
 	}
 
 	@Override
-	protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-		if (popup.extract(graphics, font, mouseX, mouseY)) {
-			super.extractTooltip(graphics, mouseX, mouseY);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
+
+		if (!popup.extract(graphics, font, graphics.mouseX(), graphics.mouseY())) {
+			graphics.setTooltipForNextFrame(Component.empty(), 0, 0);
 		}
 	}
 
 	@Override
-	protected void extractLabels(GuiGraphicsExtractor gr, int pMouseX, int pMouseY) {
+	protected void extractLabels(GuiGraphicsExtractor gr) {
 		gr.text(font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, 0xFF404040, false);
 
 		gr.text(font, Component.translatable("label.toms_trading_network.vending_machine.cost"), this.inventoryLabelX, 26, 0xFF404040, false);
@@ -136,11 +138,11 @@ public class VendingMachineConfigScreen extends AbstractFilteredScreen<VendingMa
 	@Override
 	public boolean mouseClicked(MouseButtonEvent mouseButtonEvent, boolean bl) {
 		if(popup.mouseClick(mouseButtonEvent))return true;
-		Slot clicked = getHoveredSlot();
-		if(mouseButtonEvent.button() == 3 && clicked instanceof PhantomSlot && !clicked.getItem().isEmpty()) {
-			int popupSlot = clicked.getContainerSlot();
-			boolean tagFilter = clicked.getItem().getItem() == Content.TAG_FILTER.get();
-			var tags = clicked.getItem().tags().toList();
+		SlotWidget clicked = getHoveredSlot();
+		if(clicked != null && mouseButtonEvent.button() == 3 && clicked.slot() instanceof PhantomSlot p && !p.getItem().isEmpty()) {
+			int popupSlot = p.getContainerSlot();
+			boolean tagFilter = p.getItem().getItem() == Content.TAG_FILTER.get();
+			var tags = p.getItem().tags().toList();
 			nameBox.setFocused(false);
 			popup.open(mouseButtonEvent.x(), mouseButtonEvent.y(),
 					new TextFieldElement(
@@ -148,11 +150,11 @@ public class VendingMachineConfigScreen extends AbstractFilteredScreen<VendingMa
 							s -> {
 								try {
 									int c = Integer.parseInt(s);
-									menu.setConfigCount(clicked, c);
+									menu.setConfigCount(p, c);
 								} catch (NumberFormatException e) {
 								}
 							},
-							font, Integer.toString(clicked.getItem().getCount())
+							font, Integer.toString(p.getItem().getCount())
 							),
 					new ButtonElement(
 							() -> tagFilter ? Component.literal("").append(Component.translatable("tooltip.toms_trading_network.match_nbt", CommonComponents.GUI_NO).withStyle(ChatFormatting.DARK_GRAY)) : Component.translatable("tooltip.toms_trading_network.match_nbt", (menu.matchNBT & (1 << popupSlot)) != 0 ? CommonComponents.GUI_YES : CommonComponents.GUI_NO),
@@ -166,9 +168,9 @@ public class VendingMachineConfigScreen extends AbstractFilteredScreen<VendingMa
 									() -> {
 										if(!tags.isEmpty()) {
 											popup.replace(tags.stream().map(s -> new ButtonElement(() -> Component.literal(s.location().toString()), () -> {
-												ItemStack st = new ItemStack(Content.TAG_FILTER.get(), clicked.getItem().getCount());
+												ItemStack st = new ItemStack(Content.TAG_FILTER.get(), p.getItem().getCount());
 												st.applyComponents(DataComponentPatch.builder().set(Content.TAG_COMPONENT.get(), s).build());
-												menu.setPhantom(clicked, st);
+												menu.setPhantom(p, st);
 												popup.close();
 											})).toArray(PopupElement[]::new));
 										}

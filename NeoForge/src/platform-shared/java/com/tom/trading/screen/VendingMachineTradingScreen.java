@@ -1,18 +1,12 @@
 package com.tom.trading.screen;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.ItemStack;
 
 import com.tom.trading.TradingNetworkMod;
 import com.tom.trading.gui.PlatformContainerScreen;
@@ -27,10 +21,9 @@ public class VendingMachineTradingScreen extends PlatformContainerScreen<Vending
 	}
 
 	@Override
-	public void extractBackground(final GuiGraphicsExtractor gr, final int mouseX, final int mouseY,
-			final float a) {
-		super.extractBackground(gr, mouseX, mouseY, a);
-		gr.blit(RenderPipelines.GUI_TEXTURED, gui, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+	public void extractBackground(final GuiGraphicsExtractor gr) {
+		super.extractBackground(gr);
+		gr.blit(GuiPipeline.TEXTURED, gui, this.leftPos, this.topPos, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
 	}
 
 	@Override
@@ -61,7 +54,7 @@ public class VendingMachineTradingScreen extends PlatformContainerScreen<Vending
 		this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, pPageData);
 	}
 
-	@Override
+	/*@Override
 	protected List<Component> getTooltipFromContainerItem(ItemStack itemStack) {
 		List<Component> tooltip = new ArrayList<>(super.getTooltipFromContainerItem(itemStack));
 		Slot s = getHoveredSlot();
@@ -71,5 +64,5 @@ public class VendingMachineTradingScreen extends PlatformContainerScreen<Vending
 			}
 		}
 		return tooltip;
-	}
+	}*/
 }

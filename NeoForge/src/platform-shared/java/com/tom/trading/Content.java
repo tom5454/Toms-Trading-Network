@@ -15,8 +15,8 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Item.Properties;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 
@@ -31,7 +31,7 @@ import com.tom.trading.util.GameObject.GameObjectBlockEntity;
 import com.tom.trading.util.GameObject.GameRegistryBE.BEFactory;
 
 public class Content {
-	public static final GameObject<VendingMachineBlock> VENDING_MACHINE = blockWithItem("vending_machine", VendingMachineBlock::new, p -> p.mapColor(MapColor.METAL).sound(SoundType.METAL).requiresCorrectToolForDrops().strength(5).lightLevel(s -> 8));
+	public static final GameObject<VendingMachineBlock> VENDING_MACHINE = blockWithItem("vending_machine", VendingMachineBlock::new, p -> p.mapColor(MapColor.METAL).sound(BlockSoundSets.METAL).requiresCorrectToolForDrops().strength(5).lightLevel(s -> 8));
 	public static final GameObject<TagFilterItem> TAG_FILTER = itemNoTab("tag_filter", TagFilterItem::new, p -> p);
 
 	public static final GameObjectBlockEntity<VendingMachineBlockEntityBase> VENDING_MACHINE_TILE = blockEntity("vending_machine.tile", VendingMachineBlockEntity::new, VENDING_MACHINE);

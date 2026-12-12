@@ -30,6 +30,10 @@ public class GameObject<T> {
 		return value.get();
 	}
 
+	public DeferredHolder<? super T, T> holder() {
+		return value;
+	}
+
 	public static class GameRegistry<T> {
 		protected final DeferredRegister<T> handle;
 

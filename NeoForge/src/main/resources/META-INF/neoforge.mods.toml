@@ -50,6 +50,6 @@ A simple mod to make trading with players easier
 [[dependencies.toms_trading_network]]
     modId="minecraft"
     type="required"
-    versionRange="[26.3,26.4)"
+    versionRange="[26.4,27.0)"
     ordering="NONE"
     side="BOTH"

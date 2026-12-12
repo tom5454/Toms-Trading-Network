@@ -2,7 +2,6 @@ package com.tom.trading.menu;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.Container;
 import net.minecraft.world.MenuProvider;
@@ -12,6 +11,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.inventory.Slot.Section;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
@@ -62,16 +62,16 @@ public class VendingMachineConfigMenu extends AbstractFilteredMenu implements ID
 		this.pinv = pPlayerInventory;
 
 		for(int i = 0; i < 4; ++i) {
-			this.addSlot(new PhantomSlot(config, i, 8 + (i % 2) * 18, 35 + (i / 2) * 18));
+			this.addSlot(new PhantomSlot(config, i, 8 + (i % 2) * 18, 35 + (i / 2) * 18, Section.CONTAINER));
 		}
 
 		for(int i = 0; i < 4; ++i) {
-			this.addSlot(new PhantomSlot(config, i + 4, 76 + (i % 2) * 18, 35 + (i / 2) * 18));
+			this.addSlot(new PhantomSlot(config, i + 4, 76 + (i % 2) * 18, 35 + (i / 2) * 18, Section.CONTAINER));
 		}
 
 		for(int i = 0; i < 2; ++i) {
 			for(int j = 0; j < 4; ++j) {
-				this.addSlot(new Slot(input, j + i * 4, 8 + j * 18, 82 + i * 18) {
+				this.addSlot(new Slot(input, j + i * 4, 8 + j * 18, 82 + i * 18, Section.CONTAINER) {
 
 					@Override
 					public boolean mayPlace(ItemStack pStack) {
@@ -89,7 +89,7 @@ public class VendingMachineConfigMenu extends AbstractFilteredMenu implements ID
 
 		for(int i = 0; i < 2; ++i) {
 			for(int j = 0; j < 4; ++j) {
-				this.addSlot(new Slot(output, j + i * 4, 98 + j * 18, 82 + i * 18) {
+				this.addSlot(new Slot(output, j + i * 4, 98 + j * 18, 82 + i * 18, Section.CONTAINER) {
 
 					@Override
 					public boolean mayPlace(ItemStack pStack) {
@@ -99,15 +99,7 @@ public class VendingMachineConfigMenu extends AbstractFilteredMenu implements ID
 			}
 		}
 
-		for(int i = 0; i < 3; ++i) {
-			for(int j = 0; j < 9; ++j) {
-				this.addSlot(new Slot(pPlayerInventory, j + i * 9 + 9, 8 + j * 18, 129 + i * 18));
-			}
-		}
-
-		for(int k = 0; k < 9; ++k) {
-			this.addSlot(new Slot(pPlayerInventory, k, 8 + k * 18, 187));
-		}
+		addStandardInventorySlots(pPlayerInventory, 8, 129);
 	}
 
 	public boolean compareItemStack(ItemStack pStack, ItemStack pOther, int slot) {
@@ -201,7 +193,7 @@ public class VendingMachineConfigMenu extends AbstractFilteredMenu implements ID
 			Slot slot = slotId > -1 && slotId < slots.size() ? slots.get(slotId) : null;
 			if (slot instanceof PhantomSlot) {
 				ItemStack s = slot.getItem().copy();
-				s.setCount(Mth.clamp(count, 1, s.getMaxStackSize()));
+				s.setCount(Math.clamp(count, 1, s.getMaxStackSize()));
 				slot.set(s);
 			}
 		});
