@@ -8,7 +8,7 @@ import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.client.registries.DeferredClientRegister;
+import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -29,7 +29,7 @@ public class TradingNetworkModClient {
 
 	@SuppressWarnings({ "unchecked", "rawtypes" })
 	private static void registerScreens(IEventBus bus) {
-		var def = new DeferredClientRegister.MenuScreen(TradingNetworkMod.MODID);
+		var def = DependentDeferredRegister.createMenuScreens(TradingNetworkMod.MODID);
 		def.registerScreen((DeferredHolder) Content.VENDING_MACHINE_CONFIG_MENU.holder(), VendingMachineConfigScreen::new);
 		def.registerScreen((DeferredHolder) Content.VENDING_MACHINE_TRADING_MENU.holder(), VendingMachineTradingScreen::new);
 		def.register(bus);
